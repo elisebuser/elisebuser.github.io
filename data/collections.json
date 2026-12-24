@@ -3,7 +3,7 @@
     "collections": [
         {
             "name": "Chulilla",
-            "images": 15,
+            "images": 16,
             "aspect_ratios": [
                 1.0,
                 1.5,
@@ -19,24 +19,26 @@
                 1.333561,
                 1.333333,
                 1.333333,
-                1.333333
+                1.333333,
+                1.5
             ],
             "credits": {
-                "100.jpg": "Jane Smith",
-                "200.jpg": "John Doe",
-                "1500.jpg": "Alex Brown"
+                "100.jpg": "Justin Mulvey",
+                "400.jpg": "Justin Mulvey",
+                "1000.jpg": "Justin Mulvey",
+                "1100.jpg": "Justin Mulvey",
+                "1400.jpg": "Justin Mulvey",
+                "1500.jpg": "Justin Mulvey"
             }
         },
         {
             "name": "Climbing",
-            "images": 22,
+            "images": 23,
             "aspect_ratios": [
                 1.5,
                 1.50013,
-                1.5,
                 0.66675,
                 0.666604,
-                1.5,
                 1.5,
                 1.5,
                 1.333524,
@@ -52,8 +54,18 @@
                 1.499842,
                 1.5,
                 1.302115,
-                1.5
-            ]
+                1.5,
+                0.66675,
+                1.5,
+                1.500147
+            ],
+            "credits": {
+                "200.jpg": "Justin Mulvey",
+                "600.jpg": "Justin Mulvey",
+                "900.jpg": "Justin Mulvey",
+                "1000.jpg": "Justin Mulvey",
+                "2200.jpg": "Sophie Felici"
+            }
         },
         {
             "name": "Hell",
@@ -72,7 +84,7 @@
         },
         {
             "name": "Nature",
-            "images": 23,
+            "images": 24,
             "aspect_ratios": [
                 1.733465,
                 1.698479,
@@ -81,7 +93,6 @@
                 2.331751,
                 0.666667,
                 0.638889,
-                1.5,
                 1.499848,
                 1.49985,
                 1.50015,
@@ -96,14 +107,17 @@
                 1.75848,
                 1.5,
                 1.0,
-                1.499854
+                1.499854,
+                1.499872,
+                1.683389
             ]
         },
         {
             "name": "Spain_Outtakes",
-            "images": 11,
+            "images": 12,
             "aspect_ratios": [
                 0.8,
+                1.499268,
                 1.499268,
                 1.390299,
                 0.6083,
@@ -112,17 +126,15 @@
                 1.5,
                 1.5,
                 1.5,
-                1.5,
-                1.500159
+                1.500159,
+                1.488583
             ]
         },
         {
             "name": "Study_Abroad",
-            "images": 51,
+            "images": 48,
             "aspect_ratios": [
                 0.666667,
-                0.666667,
-                1.5,
                 1.5,
                 1.071849,
                 1.5,
@@ -151,7 +163,6 @@
                 0.666667,
                 0.75,
                 1.235053,
-                1.333333,
                 0.947368,
                 0.5625,
                 1.777778,
@@ -171,7 +182,33 @@
                 1.0,
                 1.034036,
                 1.499268
-            ]
+            ],
+            "credits": {
+                "1300.jpg": "Sabrina Claros",
+                "600.jpg": "Sabrina Claros",
+                "200.jpg": "Sabrina Claros",
+                "400.jpg": "Sabrina Claros",
+                "500.jpg": "Sabrina Claros",
+                "800.jpg": "Sabrina Claros",
+                "700.jpg": "Sabrina Claros",
+                "900.jpg": "Sabrina Claros",
+                "1400.jpg": "Sabrina Claros",
+                "2400.jpg": "Sabrina Claros",
+                "1600.jpg": "Sabrina Claros",
+                "2200.jpg": "Unknown",
+                "2500.jpg": "Sabrina Claros",
+                "2700.jpg": "Sabrina Claros",
+                "2800.jpg": "Sabrina Claros",
+                "1000.jpg": "Sabrina Claros",
+                "4000.jpg": "Jamie MacLeod",
+                "1200.jpg": "Sabrina Claros",
+                "2900.jpg": "Sabrina Claros",
+                "4600.jpg": "Jamie MacLeod",
+                "4700.jpg": "Sabrina Claros",
+                "3900.jpg": "Jamie MacLeod",
+                "4100.jpg": "Jamie MacLeod",
+                "4500.jpg": "Jamie MacLeod"
+            }
         }
     ]
 }
