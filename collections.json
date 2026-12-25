@@ -61,10 +61,13 @@
             ],
             "credits": {
                 "200.jpg": "Justin Mulvey",
-                "600.jpg": "Justin Mulvey",
-                "900.jpg": "Justin Mulvey",
+                "500.jpg": "Justin Mulvey",
+                "700.jpg": "Justin Mulvey",
+                "800.jpg": "Justin Mulvey",
                 "1000.jpg": "Justin Mulvey",
-                "2200.jpg": "Sophie Felici"
+                "2200.jpg": "Emily Viehl",
+                "1500.jpg": "Connor Jones",
+                "2000.jpg": "Sophie Felici"
             }
         },
         {
@@ -80,7 +83,13 @@
                 1.500088,
                 0.858032,
                 1.247106
-            ]
+            ],
+            "credits": {
+                "500.jpg": "Jon Vickers",
+                "600.jpg": "Jon Vickers",
+                "700.jpg": "Jon Vickers",
+                "800.jpg": "Sophie Felici"
+            }
         },
         {
             "name": "Nature",
