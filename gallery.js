@@ -74,9 +74,9 @@ const helpPanel =
 const photoCredit = document.createElement("div");
 photoCredit.id = "photoCredit";
 photoCredit.style.position = "fixed";
-photoCredit.style.top = "50%";
-photoCredit.style.right = "18px";
-photoCredit.style.transform = "translateY(-50%)";
+photoCredit.style.top = "0";
+photoCredit.style.left = "0";
+photoCredit.style.transform = "none";
 photoCredit.style.writingMode = "vertical-rl";
 photoCredit.style.textOrientation = "mixed";
 photoCredit.style.whiteSpace = "nowrap";
@@ -87,6 +87,8 @@ photoCredit.style.zIndex = "1000";
 photoCredit.style.pointerEvents = "none";
 photoCredit.hidden = true;
 document.body.appendChild(photoCredit);
+
+let photoCreditPositionFrame = null;
 
 let images = [];
 let thumbnails = [];
@@ -1206,6 +1208,87 @@ function updatePhotoCredit() {
 
     photoCredit.textContent = `Photo by ${credit}`;
     photoCredit.hidden = false;
+    positionPhotoCredit();
+}
+
+function positionPhotoCredit() {
+    if (photoCredit.hidden) {
+        return;
+    }
+
+    const photoBounds =
+        photo.getBoundingClientRect();
+    const creditBounds =
+        photoCredit.getBoundingClientRect();
+    const gap = 8;
+    const maximumLeft =
+        window.innerWidth -
+        creditBounds.width -
+        gap;
+    const besidePhotoLeft =
+        photoBounds.right + gap;
+    const preferredLeft =
+        besidePhotoLeft + creditBounds.width <=
+            window.innerWidth - gap
+            ? besidePhotoLeft
+            : photoBounds.right -
+                creditBounds.width -
+                gap;
+
+    photoCredit.style.left =
+        `${Math.max(
+            gap,
+            Math.min(preferredLeft, maximumLeft)
+        )}px`;
+    photoCredit.style.top =
+        `${Math.max(
+            gap,
+            Math.min(
+                photoBounds.top,
+                window.innerHeight -
+                    creditBounds.height -
+                    gap
+            )
+        )}px`;
+}
+
+const photoCreditResizeObserver =
+    new ResizeObserver(positionPhotoCredit);
+photoCreditResizeObserver.observe(photoStage);
+
+function schedulePhotoCreditPosition() {
+    if (
+        photoCredit.hidden ||
+        photoCreditPositionFrame !== null
+    ) {
+        return;
+    }
+
+    photoCreditPositionFrame =
+        window.requestAnimationFrame(
+            function updatePositionDuringAutoplayPan() {
+                photoCreditPositionFrame = null;
+
+                if (photoCredit.hidden) {
+                    return;
+                }
+
+                positionPhotoCredit();
+
+                const autoplayPanIsRunning =
+                    photoMotionLayer
+                        .getAnimations()
+                        .some(
+                            animation =>
+                                animation.playState ===
+                                "running"
+                        );
+
+                if (autoplayPanIsRunning) {
+                    schedulePhotoCreditPosition();
+                }
+            }
+        );
 }
 
 function updateThumbnails(
@@ -1321,6 +1404,8 @@ function restartAutoplayPan(
     photoMotionLayer.classList.add(
         "autoplay-pan-active"
     );
+
+    schedulePhotoCreditPosition();
 }
 
 function stopAutoplayPan() {
@@ -1757,6 +1842,8 @@ function updateZoom() {
 
     bottomZoomIn.disabled =
         zoomLevel >= maximumZoom;
+
+    positionPhotoCredit();
 }
 
 function setZoomAroundPoint(
@@ -5822,6 +5909,7 @@ window.addEventListener(
     function () {
         positionPhotoNavigationIndicators();
         updateThumbnailScrollButtons();
+        positionPhotoCredit();
 
         /*
         Recalculate the zoom boundaries after viewport or
