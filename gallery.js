@@ -73,9 +73,10 @@ const helpPanel =
 
 const photoCredit = document.createElement("div");
 photoCredit.id = "photoCredit";
-photoCredit.style.position = "fixed";
-photoCredit.style.top = "20px";
-photoCredit.style.right = "20px";
+photoCredit.style.position = "absolute";
+photoCredit.style.bottom = "20px";
+photoCredit.style.left = "50%";
+photoCredit.style.transform = "translateX(-50%)";
 photoCredit.style.color = "white";
 photoCredit.style.fontSize = "14px";
 photoCredit.style.textShadow = "0 1px 4px black";
@@ -647,6 +648,16 @@ async function transitionToImage(index) {
         }
 
         hideLoadingIndicator();
+
+        if (pendingImageIndex === null) {
+            current =
+                displayedIndex >= 0
+                    ? displayedIndex
+                    : 0;
+
+            updateCounter();
+        }
+
         console.error(error);
         return;
     }
@@ -811,9 +822,7 @@ async function processImageQueue() {
     }
 }
 
-function requestImageChange(
-    updateThumbnailImmediately = false
-) {
+function requestImageChange() {
     if (images.length === 0) {
         return;
     }
@@ -834,17 +843,10 @@ function requestImageChange(
         beginPhotoFadeOut();
     }
 
-    if (updateThumbnailImmediately) {
-        updateThumbnails(
-            current,
-            "smooth"
-        );
-    } else {
-        centerThumbnailByIndex(
-            current,
-            "smooth"
-        );
-    }
+    centerThumbnailByIndex(
+        current,
+        "smooth"
+    );
 
     preloadNearbyImages();
 
@@ -993,7 +995,7 @@ function endThumbnailDrag(event) {
         !Number.isNaN(clickedIndex)
     ) {
         current = clickedIndex;
-        requestImageChange(true);
+        requestImageChange();
     }
 
     window.setTimeout(
@@ -1207,9 +1209,8 @@ function updateThumbnails(
     activeIndex = current,
     centerBehavior = null
 ) {
-
     updatePhotoCredit();
-
+    updateCounter();
 
     const thumbnailElements =
         document.querySelectorAll(".thumb");
@@ -1245,8 +1246,13 @@ function updateThumbnails(
 }
 
 function updateCounter() {
+    const displayedImageIndex =
+        displayedIndex >= 0
+            ? displayedIndex
+            : current;
+
     document.getElementById("counter").textContent =
-        `${current + 1} / ${images.length}`;
+        `${displayedImageIndex + 1} / ${images.length}`;
 }
 
 function nextImage() {
