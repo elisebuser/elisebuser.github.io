@@ -73,10 +73,13 @@ const helpPanel =
 
 const photoCredit = document.createElement("div");
 photoCredit.id = "photoCredit";
-photoCredit.style.position = "absolute";
-photoCredit.style.bottom = "20px";
-photoCredit.style.left = "50%";
-photoCredit.style.transform = "translateX(-50%)";
+photoCredit.style.position = "fixed";
+photoCredit.style.top = "50%";
+photoCredit.style.right = "18px";
+photoCredit.style.transform = "translateY(-50%)";
+photoCredit.style.writingMode = "vertical-rl";
+photoCredit.style.textOrientation = "mixed";
+photoCredit.style.whiteSpace = "nowrap";
 photoCredit.style.color = "white";
 photoCredit.style.fontSize = "14px";
 photoCredit.style.textShadow = "0 1px 4px black";
@@ -2126,26 +2129,17 @@ function getThumbnailAspectRatios() {
 const mosaicPreferredGap = 7;
 
 function createJustifiedMosaicOrder(
-    imageCount,
-    firstImagePosition
+    imageCount
 ) {
-    const order = [];
-
-    for (
-        let imageIndex = 1;
-        imageIndex < imageCount;
-        imageIndex++
-    ) {
-        order.push(imageIndex);
-    }
-
-    order.splice(
-        firstImagePosition,
-        0,
-        0
+    return Array.from(
+        {
+            length: imageCount
+        },
+        (
+            _,
+            index
+        ) => index
     );
-
-    return order;
 }
 
 function createJustifiedMosaicRows(
@@ -2463,9 +2457,7 @@ function layoutJustifiedMosaicRows(
 
 function scoreJustifiedMosaicLayout(
     result,
-    targetHeight,
-    canvasWidth,
-    canvasHeight
+    targetHeight
 ) {
     const layout =
         result.layout;
@@ -2473,79 +2465,6 @@ function scoreJustifiedMosaicLayout(
     if (layout.length === 0) {
         return Infinity;
     }
-
-    const firstTile =
-        layout.find(
-            tile =>
-                tile.imageIndex === 0
-        );
-
-    const centerX =
-        canvasWidth / 2;
-
-    const rowYValues =
-        Array.from(
-            new Set(
-                layout.map(
-                    tile =>
-                        Number(
-                            tile.y.toFixed(1)
-                        )
-                )
-            )
-        ).sort(
-            (
-                first,
-                second
-            ) =>
-                first - second
-        );
-
-    /*
-    For an odd row count, target the true middle row.
-    For an even row count, target the upper of the two
-    middle rows: row 1 of 2, row 2 of 4, and so on.
-    */
-    const targetRowIndex =
-        Math.floor(
-            (
-                rowYValues.length -
-                1
-            ) /
-            2
-        );
-
-    const firstRowIndex =
-        firstTile
-            ? rowYValues.findIndex(
-                rowY =>
-                    Math.abs(
-                        firstTile.y -
-                        rowY
-                    ) < 0.6
-            )
-            : -1;
-
-    const firstRowPenalty =
-        firstRowIndex ===
-        targetRowIndex
-            ? 0
-            : 100000000;
-
-    const firstHorizontalDistance =
-        firstTile
-            ? Math.abs(
-                (
-                    firstTile.x +
-                    firstTile.width / 2
-                ) -
-                    centerX
-            ) /
-            Math.max(
-                1,
-                canvasWidth / 2
-            )
-            : 1;
 
     const unusedHeight =
         Math.max(
@@ -2650,9 +2569,7 @@ function scoreJustifiedMosaicLayout(
         overflowHeight * 100000 +
         unusedHeight * 9 +
         lastRowUnusedWidth * 0.55 +
-        heightVariation * 700 +
-        firstRowPenalty +
-        firstHorizontalDistance * 5200
+        heightVariation * 700
     );
 }
 
@@ -2688,111 +2605,58 @@ function generateJustifiedMosaicLayout(
             outerMargin * 2
         );
 
-    const centralPosition =
-        Math.floor(
-            imageCount / 2
+    const order =
+        createJustifiedMosaicOrder(
+            imageCount
         );
-
-    const candidatePositions = [];
-
-    for (
-        let offset = 0;
-        offset < imageCount;
-        offset++
-    ) {
-        const left =
-            centralPosition -
-            offset;
-
-        const right =
-            centralPosition +
-            offset;
-
-        if (
-            left >= 0 &&
-            left < imageCount &&
-            !candidatePositions.includes(
-                left
-            )
-        ) {
-            candidatePositions.push(
-                left
-            );
-        }
-
-        if (
-            right >= 0 &&
-            right < imageCount &&
-            !candidatePositions.includes(
-                right
-            )
-        ) {
-            candidatePositions.push(
-                right
-            );
-        }
-    }
-
     let bestLayout = null;
     let bestScore = Infinity;
 
-    candidatePositions.forEach(
-        firstImagePosition => {
-            const order =
-                createJustifiedMosaicOrder(
-                    imageCount,
-                    firstImagePosition
+    for (
+        let targetHeight = 24;
+        targetHeight <=
+            maximumTargetHeight;
+        targetHeight += 3
+    ) {
+        const rows =
+            createJustifiedMosaicRows(
+                order,
+                aspectRatios,
+                availableWidth,
+                targetHeight,
+                gap
+            );
+
+        const result =
+            layoutJustifiedMosaicRows(
+                rows,
+                aspectRatios,
+                canvasWidth,
+                canvasHeight,
+                gap,
+                outerMargin
+            );
+
+        const score =
+            scoreJustifiedMosaicLayout(
+                result,
+                targetHeight
+            );
+
+        if (
+            Number.isFinite(score) &&
+            score < bestScore
+        ) {
+            bestScore = score;
+
+            bestLayout =
+                result.layout.map(
+                    tile => ({
+                        ...tile
+                    })
                 );
-
-            for (
-                let targetHeight = 24;
-                targetHeight <=
-                    maximumTargetHeight;
-                targetHeight += 3
-            ) {
-                const rows =
-                    createJustifiedMosaicRows(
-                        order,
-                        aspectRatios,
-                        availableWidth,
-                        targetHeight,
-                        gap
-                    );
-
-                const result =
-                    layoutJustifiedMosaicRows(
-                        rows,
-                        aspectRatios,
-                        canvasWidth,
-                        canvasHeight,
-                        gap,
-                        outerMargin
-                    );
-
-                const score =
-                    scoreJustifiedMosaicLayout(
-                        result,
-                        targetHeight,
-                        canvasWidth,
-                        canvasHeight
-                    );
-
-                if (
-                    Number.isFinite(score) &&
-                    score < bestScore
-                ) {
-                    bestScore = score;
-
-                    bestLayout =
-                        result.layout.map(
-                            tile => ({
-                                ...tile
-                            })
-                        );
-                }
-            }
         }
-    );
+    }
 
     if (!bestLayout) {
         return [];
